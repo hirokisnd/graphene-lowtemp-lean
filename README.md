@@ -7,7 +7,7 @@ A machine-readable index of all theorems, conventions and limits is in [`theorem
 
 ## Results / 証明したこと
 
-Nearest-neighbour tight-binding electrons on the honeycomb lattice, half filling, no interactions. The three hoppings `t₁, t₂, t₃ > 0` may differ, as in strained graphene. `C(T)` is the electronic specific heat per unit cell (two atoms, both spins), with `k_B = 1`. In the last two rows `t₃` names the strongest bond.
+Nearest-neighbour tight-binding electrons on the honeycomb lattice, no interactions, half filling except in the section on doping. The three hoppings `t₁, t₂, t₃ > 0` may differ, as in strained graphene. `C(T)` is the electronic specific heat per unit cell (two atoms, both spins), with `k_B = 1`. In the last two rows `t₃` names the strongest bond.
 
 | Phase / 状態 | Condition / 条件 | Law as `T → 0` / 低温の法則 | Theorem |
 |---|---|---|---|
@@ -37,6 +37,18 @@ The constant at the merging point is
 
 In the first two rows the limit of the ratio is the same for every choice of hoppings. 上の2つの状態では、比の極限は飛び移りの強さによりません。The decimal values are numerical, not proved.
 
+## Doped graphene / 電子を足し引きした場合
+
+At a fixed chemical potential `μ` with `0 < μ < min(t₁ + t₂ - t₃, t₃ - |t₁ - t₂|)` the specific heat is linear in temperature (`dopedSpecificHeat_linear`):
+
+`C / T → (μ / 6) ∫_{-π}^{π} dθ / A(μ, θ)`,
+
+where `A(μ, θ)` is the area of the triangle with sides `t₁`, `t₂` and `|t₃ - μ e^{iθ}|`. The formula is exact in `μ`, not an expansion in weak doping. For unstrained graphene it covers `0 < μ < t`, up to the van Hove energy. For weak doping the coefficient behaves as `π μ / (3 S)` (`doping_coefficient_small`). Negative `μ` gives the same values (`dopedSpecificHeat_neg`).
+
+比熱は温度に比例し、係数は三角形の面積の逆数を角度で積分した式になります。弱いドープに限った近似ではありません。
+
+This rests on an exact change of variables for the lattice (`integral_cell_eq_valueSet`): the Bloch element `w = t₁ e^{ik₁} + t₂ e^{ik₂} + t₃` has density `1 / (area of the triangle with sides t₁, t₂, |w - t₃|)`. The density of states of the honeycomb lattice has long been known in terms of elliptic integrals; this is another form of it. The linear law itself is Sommerfeld's.
+
 ## From a finite crystal / 有限の結晶から
 
 The definitions above average over a continuum of momenta. That is justified here: the `N × N` crystal with periodic boundary conditions is written as a matrix on its `2N²` atoms, its exact spectrum is computed (`crystalHamiltonian_charpoly`), and its specific heat per cell converges to `specificHeat` as `N → ∞` (`crystalSpecificHeat_tendsto`).
@@ -57,7 +69,8 @@ We did not find an earlier rigorous or machine-checked proof, or the triangle-ar
 
 ## Not covered / 扱っていないこと
 
-- Electron–electron interactions, disorder, doping, next-nearest-neighbour hopping.
+- Electron–electron interactions, disorder, next-nearest-neighbour hopping.
+- Doping at or above the first van Hove energy, and the specific heat at fixed electron number rather than fixed chemical potential.
 - The lattice-vibration (phonon) specific heat, which dominates in real graphene over most temperatures. 実際のグラフェンの比熱の大部分は格子振動によるもので、ここでは扱っていません。
 - Orbital magnetism. Only the response of the electron spin is treated.
 - Explicit error bounds at finite temperature for the power laws, or at finite `N` for the crystal.
@@ -65,7 +78,7 @@ We did not find an earlier rigorous or machine-checked proof, or the triangle-ar
 
 ## What a human needs to check / 人が確かめる箇所
 
-Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean), the definitions at the top of [`Susceptibility.lean`](GrapheneLowTemp/Susceptibility.lean) and [`Crystal.lean`](GrapheneLowTemp/Crystal.lean), and the statements of the theorems in the tables need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
+Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean), the definitions in [`Susceptibility.lean`](GrapheneLowTemp/Susceptibility.lean), [`Density.lean`](GrapheneLowTemp/Density.lean), [`Doped.lean`](GrapheneLowTemp/Doped.lean) and [`Crystal.lean`](GrapheneLowTemp/Crystal.lean), and the statements of the theorems in the tables need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
 
 ## Build
 

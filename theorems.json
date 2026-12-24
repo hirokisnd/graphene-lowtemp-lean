@@ -15,12 +15,15 @@
     "Lean 4",
     "spin susceptibility",
     "Pauli susceptibility",
-    "thermodynamic limit"
+    "thermodynamic limit",
+    "doped graphene",
+    "density of states",
+    "Sommerfeld coefficient"
   ],
   "conventions": {
     "temperature": "k_B = 1; T has units of energy",
     "specific_heat": "per unit cell (2 atoms), both spins, in units of k_B; divide by 2 for per-atom values",
-    "filling": "half filling (undoped)",
+    "filling": "half filling (undoped) except in Doped.lean, which fixes the chemical potential mu",
     "labelling": "t3 is the strongest bond in the merging and gapped theorems",
     "susceptibility": "per unit cell, in units where the electron magnetic moment is 1 (a spin +-1 level at E moves to E -+ h)"
   },
@@ -348,13 +351,77 @@
         "GrapheneLowTemp.cell",
         "GrapheneLowTemp.spinWeight"
       ]
+    },
+    {
+      "name": "GrapheneLowTemp.dopedSpecificHeat_linear",
+      "file": "GrapheneLowTemp/Doped.lean",
+      "role": "main result",
+      "statement": "Doped lattice, chemical potential 0 < mu < min(t1+t2-t3, t3-|t1-t2|) with t1,t2,t3 > 0: dopedSpecificHeat(T)/T -> (mu/6) * integral over theta in (-pi,pi) of 1/A(mu,theta) as T -> 0+, where A(mu,theta) is the area of the triangle with sides t1, t2 and |t3 - mu*e^(i*theta)|. Exact in mu, not a small-doping expansion. Fixed chemical potential.",
+      "definitions_used": [
+        "GrapheneLowTemp.dopedSpecificHeat",
+        "GrapheneLowTemp.dopedEnergy",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.angularDensity",
+        "GrapheneLowTemp.areaPolar",
+        "GrapheneLowTemp.triangleArea"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.doping_coefficient_small",
+      "file": "GrapheneLowTemp/Doped.lean",
+      "role": "main result",
+      "statement": "The coefficient in dopedSpecificHeat_linear divided by mu tends to pi/(3*S) as mu -> 0+, S = area of the triangle with the three hoppings as sides.",
+      "definitions_used": [
+        "GrapheneLowTemp.angularDensity",
+        "GrapheneLowTemp.triangleArea"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.integral_cell_eq_valueSet",
+      "file": "GrapheneLowTemp/Density.lean",
+      "role": "main result",
+      "statement": "Exact density of the Bloch element, for all t1,t2 > 0, real t3 and continuous h: the integral of h(eps(k)) over the cell equals the integral of h(|w|)/A(w) over the plane region |t1-t2| < |w-t3| < t1+t2, A(w) = area of the triangle with sides t1, t2, |w-t3|.",
+      "definitions_used": [
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.areaAt",
+        "GrapheneLowTemp.valueSet"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.dopedSpecificHeat_neg",
+      "file": "GrapheneLowTemp/Doped.lean",
+      "role": "supporting",
+      "statement": "Opposite chemical potentials give the same specific heat (electron-hole symmetry).",
+      "definitions_used": [
+        "GrapheneLowTemp.dopedSpecificHeat",
+        "GrapheneLowTemp.dopedEnergy",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.dopedSpecificHeat_zero",
+      "file": "GrapheneLowTemp/Doped.lean",
+      "role": "supporting",
+      "statement": "At mu = 0 dopedSpecificHeat equals specificHeat.",
+      "definitions_used": [
+        "GrapheneLowTemp.dopedSpecificHeat",
+        "GrapheneLowTemp.dopedEnergy",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.specificHeat"
+      ]
     }
   ],
   "definitions_files": [
     "GrapheneLowTemp/Defs.lean",
     "GrapheneLowTemp/Kernel.lean",
     "GrapheneLowTemp/Susceptibility.lean",
-    "GrapheneLowTemp/Crystal.lean"
+    "GrapheneLowTemp/Crystal.lean",
+    "GrapheneLowTemp/Density.lean",
+    "GrapheneLowTemp/Doped.lean"
   ],
   "prior_work": [
     {
@@ -370,7 +437,7 @@
     "electron-electron interactions",
     "phonon (lattice) specific heat, which dominates in real graphene over most temperatures",
     "disorder",
-    "doping / nonzero chemical potential",
+    "doping at or above the first van Hove energy, and the specific heat at fixed electron number instead of fixed chemical potential",
     "next-nearest-neighbour hopping",
     "orbital magnetism (only the spin response is treated)",
     "an explicit error bound at finite T for the power laws, or at finite N for the crystal",

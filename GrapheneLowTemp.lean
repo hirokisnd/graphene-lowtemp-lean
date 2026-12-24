@@ -1,2 +1,2 @@
-import GrapheneLowTemp.Susceptibility
+import GrapheneLowTemp.Doped
 import GrapheneLowTemp.Crystal

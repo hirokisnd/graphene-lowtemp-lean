@@ -100,3 +100,23 @@ ones. Run with `lake env lean Audit.lean`.
 /-- info: 'GrapheneLowTemp.spinSusceptibility_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrapheneLowTemp.spinSusceptibility_eq
+
+/-- info: 'GrapheneLowTemp.dopedSpecificHeat_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.dopedSpecificHeat_linear
+
+/-- info: 'GrapheneLowTemp.doping_coefficient_small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.doping_coefficient_small
+
+/-- info: 'GrapheneLowTemp.integral_cell_eq_valueSet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.integral_cell_eq_valueSet
+
+/-- info: 'GrapheneLowTemp.dopedSpecificHeat_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.dopedSpecificHeat_neg
+
+/-- info: 'GrapheneLowTemp.dopedSpecificHeat_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.dopedSpecificHeat_zero
