@@ -18,14 +18,20 @@
     "thermodynamic limit",
     "doped graphene",
     "density of states",
-    "Sommerfeld coefficient"
+    "Sommerfeld coefficient",
+    "band gap",
+    "graphene nanomesh",
+    "antidot lattice",
+    "effective mass",
+    "periodic vacancies"
   ],
   "conventions": {
     "temperature": "k_B = 1; T has units of energy",
     "specific_heat": "per unit cell (2 atoms), both spins, in units of k_B; divide by 2 for per-atom values",
     "filling": "half filling (undoped) except in Doped.lean, which fixes the chemical potential mu",
     "labelling": "t3 is the strongest bond in the merging and gapped theorems",
-    "susceptibility": "per unit cell, in units where the electron magnetic moment is 1 (a spin +-1 level at E moves to E -+ h)"
+    "susceptibility": "per unit cell, in units where the electron magnetic moment is 1 (a spin +-1 level at E moves to E -+ h)",
+    "patterns": "GapMass.lean: hbar = 1, bond length 1, gap = 2 * edge minimum"
   },
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
@@ -413,6 +419,38 @@
         "GrapheneLowTemp.cell",
         "GrapheneLowTemp.specificHeat"
       ]
+    },
+    {
+      "name": "GrapheneLowTemp.Pattern.inverse_mass_le",
+      "file": "GrapheneLowTemp/GapMass.lean",
+      "role": "main result",
+      "statement": "For every periodic pattern on the honeycomb lattice with hoppings of size at most t, any on-site energies and any repeat unit: if edge (distance from zero energy to the nearest level) has a local minimum E0 > 0 with effective mass m in some direction, then 1/m <= 4 t^2/E0 + (3/2) t. Units hbar = 1, bond length 1.",
+      "definitions_used": [
+        "GrapheneLowTemp.Pattern",
+        "GrapheneLowTemp.Pattern.hamiltonian",
+        "GrapheneLowTemp.Pattern.edge"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.Pattern.edge_growth",
+      "file": "GrapheneLowTemp/GapMass.lean",
+      "role": "main result",
+      "statement": "At a local minimum k0 of edge with value E0, in every unit direction u and for every real s: edge(k0 + s u) <= sqrt(E0^2 + (2 t s)^2) + (3/4) t s^2.",
+      "definitions_used": [
+        "GrapheneLowTemp.Pattern",
+        "GrapheneLowTemp.Pattern.hamiltonian",
+        "GrapheneLowTemp.Pattern.edge"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.Pattern.act_flip",
+      "file": "GrapheneLowTemp/GapMass.lean",
+      "role": "supporting",
+      "statement": "Without on-site energies, flipping the sign of an eigenstate on one sublattice turns energy E into -E, so the gap is 2 E0.",
+      "definitions_used": [
+        "GrapheneLowTemp.Pattern",
+        "GrapheneLowTemp.Pattern.act"
+      ]
     }
   ],
   "definitions_files": [
@@ -421,7 +459,8 @@
     "GrapheneLowTemp/Susceptibility.lean",
     "GrapheneLowTemp/Crystal.lean",
     "GrapheneLowTemp/Density.lean",
-    "GrapheneLowTemp/Doped.lean"
+    "GrapheneLowTemp/Doped.lean",
+    "GrapheneLowTemp/GapMass.lean"
   ],
   "prior_work": [
     {
@@ -431,6 +470,10 @@
     {
       "id": "arXiv:0907.0500",
       "relation": "Continuum Hamiltonian for the merging of Dirac cones."
+    },
+    {
+      "id": "doi:10.1063/1.4807426",
+      "relation": "Title: 'Scaling law for energy bandgap and effective electron mass in graphene nano mesh'. Gap and mass for particular meshes. Found by search; the full text was not read."
     }
   ],
   "not_covered": [
@@ -441,6 +484,15 @@
     "next-nearest-neighbour hopping",
     "orbital magnetism (only the spin response is treated)",
     "an explicit error bound at finite T for the power laws, or at finite N for the crystal",
-    "how the hoppings depend on strain"
+    "how the hoppings depend on strain",
+    "for hole patterns: atomic relaxation, edge chemistry, hoppings stronger than t"
+  ],
+  "datasets": [
+    {
+      "file": "patterns/patterns.csv",
+      "documentation": "patterns/README.md",
+      "description": "All 2048 periodic balanced hole patterns with at most 24 atoms per intact repeat unit; gap and effective masses in the nearest-neighbour model",
+      "evidence": "numerical, cross-checked by patterns/verify.py; not proved"
+    }
   ]
 }

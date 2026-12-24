@@ -57,6 +57,20 @@ The definitions above average over a continuum of momenta. That is justified her
 
 To treat another thermal quantity, use the general theorems `semimetal_average` and `merging_average`.
 
+## Patterned graphene: a wide gap costs light carriers / 穴あきグラフェン: ギャップを広げると電子は重くなる
+
+Cutting a periodic pattern of holes can turn graphene into a semiconductor. For **every** periodic pattern, whatever its shape and size, a band edge at energy `E₀ > 0` with effective mass `m` in some direction satisfies (`Pattern.inverse_mass_le`)
+
+`1 / m ≤ 4 t² / E₀ + (3/2) t`, that is `1 / m ≤ 8 t² / E_g + (3/2) t` with the gap `E_g = 2 E₀`
+
+(units: `ħ = 1`, bond length 1). With `t = 2.7 eV` and a gap of 1 eV this means `m ≥ 0.06` electron masses. The theorem also allows on-site energies and weakened bonds. It comes from a bound that holds at any distance from the band edge (`Pattern.edge_growth`). `holeyPattern` shows that every way of removing atoms from a sheet with an `N₁ × N₂` repeat unit is covered (every periodic pattern has one), and `Pattern.act_flip` that levels come in pairs `±E` when there are no on-site energies.
+
+どんな形・大きさの穴を周期的にあけても成り立つ限界式です。ギャップを広げるほど、電子は必ず重くなります。
+
+That second-order perturbation theory ties light masses to small gaps is textbook physics, and gap–mass relations have been studied for particular meshes (for example [doi:10.1063/1.4807426](https://doi.org/10.1063/1.4807426), of which we read only the title). What is added is an explicit constant, valid for all patterns at once, with a machine-checked proof. The constant is not claimed to be the best possible: in the list below `E_g / m` reaches 5.1 `t²`.
+
+[`patterns/`](patterns/) has a machine-readable list of all 2,048 patterns with up to 24 atoms per intact repeat unit, with their gaps and masses. That list is numerical, not proved. 24原子以下の全パターンの表も置いています。こちらは数値計算です。
+
 ## What is new and what is not / 新しい点と既知の点
 
 The `T²` and `T^{3/2}` laws are known physics. [arXiv:2306.14128](https://arxiv.org/abs/2306.14128) gives both coefficients, for equal hoppings and for `(t, t, 2t)`, by replacing the lattice with a continuum model near the Dirac points, and checks them numerically. The values proved here agree with its equations (10) and (11). This repository proves them for the lattice model itself, with no continuum approximation, and for arbitrary positive hoppings.
@@ -75,10 +89,11 @@ We did not find an earlier rigorous or machine-checked proof, or the triangle-ar
 - Orbital magnetism. Only the response of the electron spin is treated.
 - Explicit error bounds at finite temperature for the power laws, or at finite `N` for the crystal.
 - How the hoppings depend on a given strain.
+- For hole patterns: relaxation of the atoms around a hole, edge chemistry, and hoppings stronger than `t`.
 
 ## What a human needs to check / 人が確かめる箇所
 
-Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean), the definitions in [`Susceptibility.lean`](GrapheneLowTemp/Susceptibility.lean), [`Density.lean`](GrapheneLowTemp/Density.lean), [`Doped.lean`](GrapheneLowTemp/Doped.lean) and [`Crystal.lean`](GrapheneLowTemp/Crystal.lean), and the statements of the theorems in the tables need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
+Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean), the definitions in [`Susceptibility.lean`](GrapheneLowTemp/Susceptibility.lean), [`Density.lean`](GrapheneLowTemp/Density.lean), [`Doped.lean`](GrapheneLowTemp/Doped.lean), [`GapMass.lean`](GrapheneLowTemp/GapMass.lean) and [`Crystal.lean`](GrapheneLowTemp/Crystal.lean), and the statements of the theorems in the tables need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
 
 ## Build
 

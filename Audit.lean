@@ -120,3 +120,19 @@ ones. Run with `lake env lean Audit.lean`.
 /-- info: 'GrapheneLowTemp.dopedSpecificHeat_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrapheneLowTemp.dopedSpecificHeat_zero
+
+/-- info: 'GrapheneLowTemp.Pattern.inverse_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.Pattern.inverse_mass_le
+
+/-- info: 'GrapheneLowTemp.Pattern.edge_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.Pattern.edge_growth
+
+/-- info: 'GrapheneLowTemp.Pattern.act_flip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.Pattern.act_flip
+
+/-- info: 'GrapheneLowTemp.holeyPattern' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.holeyPattern
