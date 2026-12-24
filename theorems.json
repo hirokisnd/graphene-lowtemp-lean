@@ -1,0 +1,226 @@
+{
+  "project": "graphene-lowtemp-lean",
+  "description": "Machine-checked (Lean 4) low-temperature laws for the electronic specific heat of graphene and strained honeycomb lattices in the nearest-neighbour tight-binding model.",
+  "topics": [
+    "graphene",
+    "strained graphene",
+    "honeycomb lattice",
+    "tight-binding model",
+    "Dirac cone",
+    "semi-Dirac point",
+    "merging of Dirac points",
+    "electronic specific heat",
+    "low temperature asymptotics",
+    "formal verification",
+    "Lean 4"
+  ],
+  "conventions": {
+    "temperature": "k_B = 1; T has units of energy",
+    "specific_heat": "per unit cell (2 atoms), both spins, in units of k_B; divide by 2 for per-atom values",
+    "filling": "half filling (undoped)",
+    "labelling": "t3 is the strongest bond in the merging and gapped theorems"
+  },
+  "lean_toolchain": "leanprover/lean4:v4.37.1",
+  "mathlib": "v4.37.1",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "theorems": [
+    {
+      "name": "GrapheneLowTemp.specificHeat_semimetal",
+      "file": "GrapheneLowTemp/Dirac.lean",
+      "role": "main result",
+      "statement": "For hoppings t1,t2,t3 > 0 satisfying the strict triangle inequalities (semimetal phase), specificHeat(T)/T^2 -> 9*zeta(3)/(pi*S) as T -> 0+, where S is the area of the triangle whose side lengths are t1,t2,t3.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.triangleArea",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_graphene",
+      "file": "GrapheneLowTemp/Corollaries.lean",
+      "role": "main result",
+      "statement": "Unstrained graphene (t1=t2=t3=t>0): specificHeat(T)/T^2 -> 12*sqrt(3)*zeta(3)/(pi*t^2) per unit cell of two atoms, i.e. 6*sqrt(3)*zeta(3)/(pi*t^2) per atom.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_merging",
+      "file": "GrapheneLowTemp/Merging.lean",
+      "role": "main result",
+      "statement": "At the merging point t3 = t1 + t2 (t1,t2 > 0), specificHeat(T)/T^(3/2) -> (1-2^(-3/2))*Gamma(7/2)*zeta(5/2)*(sqrt(pi)*Gamma(1/4)/Gamma(3/4)) / (pi^2*sqrt(t1*t2*(t1+t2)/2)).",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_merging_equal",
+      "file": "GrapheneLowTemp/Corollaries.lean",
+      "role": "corollary",
+      "statement": "Merging point with hoppings (t,t,2t): specificHeat(T)/T^(3/2) -> 15*(4-sqrt 2)*zeta(5/2)*Gamma(1/4)/(32*pi*Gamma(3/4)*t^(3/2)) per unit cell.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_gapped_le",
+      "file": "GrapheneLowTemp/Gapped.lean",
+      "role": "main result",
+      "statement": "For t1,t2 > 0 with gap Delta = t3-t1-t2 and 0 < T <= Delta/2: specificHeat(T) <= 4*(Delta/T)^2*exp(-Delta/T). Non-asymptotic.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_gapped_log",
+      "file": "GrapheneLowTemp/Gapped.lean",
+      "role": "main result",
+      "statement": "In the gapped phase t3 > t1+t2 > 0, T*log(specificHeat(T)) -> -(t3-t1-t2) as T -> 0+: the activation energy is exactly the gap Delta.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.coefficient_minimal",
+      "file": "GrapheneLowTemp/Corollaries.lean",
+      "role": "main result",
+      "statement": "At fixed t1^2+t2^2+t3^2 = 3*t^2 (with positive triangle area) the T^2 coefficient of the semimetal phase is at least that of unstrained graphene with hopping t.",
+      "definitions_used": [
+        "GrapheneLowTemp.triangleArea",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.hasDerivAt_energyPerCell",
+      "file": "GrapheneLowTemp/Kernel.lean",
+      "role": "supporting",
+      "statement": "The energy per cell is differentiable in T > 0, with derivative pi^(-2) * integral over the cell of x^2 e^x/(e^x+1)^2 at x = bandEnergy/T.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.kernel"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.blochHamiltonian_charpoly",
+      "file": "GrapheneLowTemp/Kernel.lean",
+      "role": "supporting",
+      "statement": "The 2x2 Bloch Hamiltonian has eigenvalues +bandEnergy and -bandEnergy.",
+      "definitions_used": [
+        "GrapheneLowTemp.blochHamiltonian",
+        "GrapheneLowTemp.bandEnergy"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.fermi_add_fermi_neg",
+      "file": "GrapheneLowTemp/Kernel.lean",
+      "role": "supporting",
+      "statement": "fermi(x)+fermi(-x)=1: zero chemical potential keeps the system at half filling at every temperature.",
+      "definitions_used": [
+        "GrapheneLowTemp.fermi"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_swap₁₂",
+      "file": "GrapheneLowTemp/Symmetry.lean",
+      "role": "supporting",
+      "statement": "The specific heat is unchanged when bonds 1 and 2 are exchanged.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.specificHeat_swap₁₃",
+      "file": "GrapheneLowTemp/Symmetry.lean",
+      "role": "supporting",
+      "statement": "The specific heat is unchanged when bonds 1 and 3 are exchanged. With the previous theorem: any relabelling, so calling the strongest bond t3 loses no generality.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.energyPerCell",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.blochSum",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.zetaSum_eq_riemannZeta",
+      "file": "GrapheneLowTemp/Integrals.lean",
+      "role": "supporting",
+      "statement": "For s > 1, zetaSum s equals Mathlib's riemannZeta s.",
+      "definitions_used": [
+        "GrapheneLowTemp.zetaSum"
+      ]
+    }
+  ],
+  "definitions_files": [
+    "GrapheneLowTemp/Defs.lean",
+    "GrapheneLowTemp/Kernel.lean"
+  ],
+  "prior_work": [
+    {
+      "id": "arXiv:2306.14128",
+      "relation": "Gives the T^2 and T^(3/2) coefficients for the lattice from continuum (linearised / semi-Dirac) densities of states, with a numerical check. The coefficients proved here for equal hoppings and for (t,t,2t) agree with its Eqs. (10) and (11)."
+    },
+    {
+      "id": "arXiv:0907.0500",
+      "relation": "Continuum Hamiltonian for the merging of Dirac cones."
+    }
+  ],
+  "not_covered": [
+    "electron-electron interactions",
+    "phonon (lattice) specific heat, which dominates in real graphene over most temperatures",
+    "disorder",
+    "doping / nonzero chemical potential",
+    "next-nearest-neighbour hopping",
+    "derivation of the momentum-space average from a finite real-space lattice (taken as the definition)",
+    "an explicit error bound at finite T for the T^2 and T^(3/2) laws",
+    "how the hoppings depend on strain"
+  ]
+}
