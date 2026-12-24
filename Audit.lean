@@ -56,3 +56,47 @@ ones. Run with `lake env lean Audit.lean`.
 /-- info: 'GrapheneLowTemp.zetaSum_eq_riemannZeta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrapheneLowTemp.zetaSum_eq_riemannZeta
+
+/-- info: 'GrapheneLowTemp.spinSusceptibility_semimetal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.spinSusceptibility_semimetal
+
+/-- info: 'GrapheneLowTemp.spinSusceptibility_merging' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.spinSusceptibility_merging
+
+/-- info: 'GrapheneLowTemp.ratio_semimetal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.ratio_semimetal
+
+/-- info: 'GrapheneLowTemp.ratio_merging' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.ratio_merging
+
+/-- info: 'GrapheneLowTemp.ratio_gapped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.ratio_gapped
+
+/-- info: 'GrapheneLowTemp.crystalSpecificHeat_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.crystalSpecificHeat_tendsto
+
+/-- info: 'GrapheneLowTemp.crystalEnergy_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.crystalEnergy_tendsto
+
+/-- info: 'GrapheneLowTemp.crystalHamiltonian_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.crystalHamiltonian_charpoly
+
+/-- info: 'GrapheneLowTemp.semimetal_average' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.semimetal_average
+
+/-- info: 'GrapheneLowTemp.merging_average' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.merging_average
+
+/-- info: 'GrapheneLowTemp.spinSusceptibility_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrapheneLowTemp.spinSusceptibility_eq

@@ -114,10 +114,11 @@ lemma tendsto_sub_sin {A : ℝ → ℝ} (hA : Continuous A) :
   constructor <;> nlinarith
 
 /-- The semi-Dirac limit in rescaled variables. -/
-lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
-    Tendsto (fun τ : ℝ => (∫ k in cell, kernel (‖mergedSum t₁ t₂ k‖ / τ ^ 2)) / τ ^ 3) (𝓝[>] 0)
-      (𝓝 (∫ q : ℝ × ℝ, kernel √(q.1 ^ 2 + (t₁ * t₂ * (t₁ + t₂) / 2 * q.2 ^ 2) ^ 2))) := by
+lemma merged_limit {φ : ℝ → ℝ} (hφ : IsThermalWeight φ) {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
+    Tendsto (fun τ : ℝ => (∫ k in cell, φ (‖mergedSum t₁ t₂ k‖ / τ ^ 2)) / τ ^ 3) (𝓝[>] 0)
+      (𝓝 (∫ q : ℝ × ℝ, φ √(q.1 ^ 2 + (t₁ * t₂ * (t₁ + t₂) / 2 * q.2 ^ 2) ^ 2))) := by
   have hpi := pi_pos
+  obtain ⟨M, hM0, hM⟩ := hφ.decay
   set s := t₁ + t₂ with hs
   have hs0 : 0 < s := by positivity
   set γ := t₁ * t₂ * s / 2 with hγ
@@ -129,9 +130,9 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
   set Φ : ℝ → ℝ × ℝ → ℝ × ℝ := fun τ q =>
     (τ ^ 2 / s * q.1 + τ * t₂ * q.2, τ ^ 2 / s * q.1 + -(τ * t₁) * q.2) with hΦ
   set G : ℝ → ℝ × ℝ → ℝ := fun τ =>
-    cell.indicator (fun k => kernel (‖mergedSum t₁ t₂ k‖ / τ ^ 2)) with hG
+    cell.indicator (fun k => φ (‖mergedSum t₁ t₂ k‖ / τ ^ 2)) with hG
   have hGm : ∀ τ, Measurable (G τ) := fun τ =>
-    (continuous_kernel.comp (hcont.norm.div_const _)).measurable.indicator measurableSet_cell
+    (hφ.continuous.comp (hcont.norm.div_const _)).measurable.indicator measurableSet_cell
   have hu : ∀ τ q, t₁ * (Φ τ q).1 + t₂ * (Φ τ q).2 = τ ^ 2 * q.1 := by
     intro τ q; simp only [hΦ]; field_simp; rw [hs]; ring
   have hv : ∀ τ q, t₁ * (Φ τ q).1 ^ 2 + t₂ * (Φ τ q).2 ^ 2
@@ -156,7 +157,7 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
   have hc2 : c ≤ 1 / (1 + π ^ 2) := (min_le_right _ _).trans (min_le_left _ _)
   have hc3 : c ≤ 4 * γ / π ^ 2 := (min_le_right _ _).trans (min_le_right _ _)
   refine tendsto_integral_filter_of_dominated_convergence
-    (fun q : ℝ × ℝ => 3000 / c ^ 4 * ((1 + q.1 ^ 2)⁻¹ * (1 + (q.2 ^ 2) ^ 2)⁻¹)) ?_ ?_
+    (fun q : ℝ × ℝ => M / c ^ 4 * ((1 + q.1 ^ 2)⁻¹ * (1 + (q.2 ^ 2) ^ 2)⁻¹)) ?_ ?_
     (integrable_semi.const_mul _) ?_
   · exact Eventually.of_forall fun τ => ((hGm τ).comp (by fun_prop)).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin] with τ hτ
@@ -164,7 +165,7 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
     refine Eventually.of_forall fun q => ?_
     by_cases hq : Φ τ q ∈ cell
     · simp only [hG]
-      rw [indicator_of_mem hq, Real.norm_of_nonneg (kernel_nonneg _)]
+      rw [indicator_of_mem hq, Real.norm_of_nonneg (hφ.nonneg _)]
       obtain ⟨b1, b2⟩ := merged_lower h₁ h₂ hq
       rw [hu, abs_mul, abs_of_pos (by positivity)] at b2
       rw [hv] at b1
@@ -188,9 +189,9 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
             rw [h6]; linarith
           exact le_of_mul_le_mul_left this (by positivity)
         exact (mul_le_mul_of_nonneg_right hc3 (sq_nonneg _)).trans h3
-      refine (kernel_le_pow hx0).trans ?_
+      refine (hM _ hx0).trans ?_
       rw [div_mul_eq_mul_div, mul_div_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+      refine mul_le_mul_of_nonneg_left ?_ hM0
       rw [← mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity),
         ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
       have y1 : c ^ 2 * (1 + q.1 ^ 2) ≤ (1 + x) ^ 2 := by
@@ -245,7 +246,7 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
       have hτ' : (0 : ℝ) < τ := hτ
       rw [Complex.norm_eq_sqrt_sq_add_sq, div_pow, div_pow, ← add_div, sqrt_div' _ (by positivity),
         sqrt_sq (by positivity), add_comm]
-    refine ((continuous_kernel.tendsto _).comp hn).congr' ?_
+    refine ((hφ.continuous.tendsto _).comp hn).congr' ?_
     have hmem : ∀ᶠ τ in 𝓝[>] (0 : ℝ), Φ τ q ∈ cell := by
       have h1 : Continuous fun τ : ℝ => Φ τ q := by simp only [hΦ]; fun_prop
       have h2 := h1.tendsto 0
@@ -257,19 +258,22 @@ lemma merged_limit {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
     filter_upwards [hmem] with τ hτ
     simp only [hG, Function.comp, indicator_of_mem hτ]
 
-/-- **Merging point.** If the strongest hopping equals the sum of the other two, the two Dirac
-points have merged and `C(T) / T^{3/2}` converges to an explicit positive constant. -/
-theorem specificHeat_merging {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
-    Tendsto (fun T => specificHeat t₁ t₂ (t₁ + t₂) T / T ^ (3 / 2 : ℝ)) (𝓝[>] 0)
-      (𝓝 ((1 - 2 ^ (-(3 / 2) : ℝ)) * Gamma (7 / 2) * zetaSum (5 / 2)
-        * (√π * Gamma (1 / 4) / Gamma (3 / 4)) / (π ^ 2 * √(t₁ * t₂ * (t₁ + t₂) / 2)))) := by
+/-- **Merging point, any thermal weight.** The momentum integral of `φ(ε(k)/T)` is asymptotic to a
+constant times `(∫₀^∞ √x φ(x) dx) T^{3/2}`. The hoppings enter only through a prefactor that does
+not depend on `φ`. -/
+theorem merging_average {φ : ℝ → ℝ} (hφ : IsThermalWeight φ) {t₁ t₂ : ℝ}
+    (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
+    Tendsto (fun T => (∫ k in cell, φ (bandEnergy t₁ t₂ (t₁ + t₂) k / T)) / T ^ (3 / 2 : ℝ))
+      (𝓝[>] 0) (𝓝 ((√(t₁ * t₂ * (t₁ + t₂) / 2))⁻¹ * ((∫ r in Ioi (0 : ℝ), r ^ (1 / 2 : ℝ) * φ r)
+        * (√π * Gamma (1 / 4) / Gamma (3 / 4))))) := by
+  obtain ⟨M, hM0, hM⟩ := hφ.decay
   set γ := t₁ * t₂ * (t₁ + t₂) / 2 with hγ
   have hγ0 : 0 < γ := by positivity
-  have hscale : ∫ q : ℝ × ℝ, kernel √(q.1 ^ 2 + (γ * q.2 ^ 2) ^ 2)
-      = (√γ)⁻¹ * ∫ q : ℝ × ℝ, kernel √(q.1 ^ 2 + (q.2 ^ 2) ^ 2) := by
+  have hscale : ∫ q : ℝ × ℝ, φ √(q.1 ^ 2 + (γ * q.2 ^ 2) ^ 2)
+      = (√γ)⁻¹ * ∫ q : ℝ × ℝ, φ √(q.1 ^ 2 + (q.2 ^ 2) ^ 2) := by
     have h := integral_comp_matrix
-      (φ := fun q : ℝ × ℝ => kernel √(q.1 ^ 2 + (q.2 ^ 2) ^ 2))
-      (continuous_kernel.comp (by fun_prop)).measurable
+      (φ := fun q : ℝ × ℝ => φ √(q.1 ^ 2 + (q.2 ^ 2) ^ 2))
+      (hφ.continuous.comp (by fun_prop)).measurable
       (a := 1) (b := 0) (c := 0) (d := √γ) (by simpa using (sqrt_pos.2 hγ0).ne')
     rw [show (1 : ℝ) * √γ - 0 * 0 = √γ by ring, abs_of_pos (sqrt_pos.2 hγ0)] at h
     rw [← h]
@@ -280,8 +284,30 @@ theorem specificHeat_merging {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t�
     · have := (continuous_sqrt.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
       simpa using this
     · filter_upwards [self_mem_nhdsWithin] with T hT using sqrt_pos.2 hT
-  have h := ((merged_limit h₁ h₂).comp hsqrt).const_mul (π ^ 2)⁻¹
-  rw [← hγ, hscale, integral_kernel_semi] at h
+  have h := (merged_limit hφ h₁ h₂).comp hsqrt
+  rw [← hγ, hscale, semi_polar hφ.continuous (M := M)
+    (fun r hr => by rw [abs_of_nonneg (hφ.nonneg r)]; exact hM r hr), angular_eq] at h
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with T hT
+  have hT' : (0 : ℝ) < T := hT
+  have h3 : √T ^ 3 = T ^ (3 / 2 : ℝ) := by
+    rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hT'.le]; norm_num
+  have hc : Continuous fun k => φ (bandEnergy t₁ t₂ (t₁ + t₂) k / T) :=
+    hφ.continuous.comp ((continuous_bandEnergy _ _ _).div_const T)
+  rw [← integral_cell_shift hc
+    (fun x y => by simp only [bandEnergy_period₁]) (fun x y => by simp only [bandEnergy_period₂])
+    (π, π)]
+  simp only [Function.comp, bandEnergy, blochSum_shift, sq_sqrt hT'.le, h3]
+
+/-- **Merging point.** If the strongest hopping equals the sum of the other two, the two Dirac
+points have merged and `C(T) / T^{3/2}` converges to an explicit positive constant. -/
+theorem specificHeat_merging {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) :
+    Tendsto (fun T => specificHeat t₁ t₂ (t₁ + t₂) T / T ^ (3 / 2 : ℝ)) (𝓝[>] 0)
+      (𝓝 ((1 - 2 ^ (-(3 / 2) : ℝ)) * Gamma (7 / 2) * zetaSum (5 / 2)
+        * (√π * Gamma (1 / 4) / Gamma (3 / 4)) / (π ^ 2 * √(t₁ * t₂ * (t₁ + t₂) / 2)))) := by
+  have h := (merging_average isThermalWeight_kernel h₁ h₂).const_mul (π ^ 2)⁻¹
+  rw [integral_sqrt_mul_kernel] at h
+  set γ := t₁ * t₂ * (t₁ + t₂) / 2
   have hval : (π ^ 2)⁻¹ * ((√γ)⁻¹ * ((1 - 2 ^ (-(3 / 2) : ℝ)) * (Gamma (7 / 2) * zetaSum (5 / 2))
       * (√π * Gamma (1 / 4) / Gamma (3 / 4))))
       = (1 - 2 ^ (-(3 / 2) : ℝ)) * Gamma (7 / 2) * zetaSum (5 / 2)
@@ -290,15 +316,6 @@ theorem specificHeat_merging {t₁ t₂ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t�
   rw [hval] at h
   refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with T hT
-  have hT' : (0 : ℝ) < T := hT
-  have h3 : √T ^ 3 = T ^ (3 / 2 : ℝ) := by
-    rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hT'.le]; norm_num
-  have hc : Continuous fun k => kernel (bandEnergy t₁ t₂ (t₁ + t₂) k / T) :=
-    continuous_kernel.comp ((continuous_bandEnergy _ _ _).div_const T)
-  rw [specificHeat_eq _ _ _ hT', ← integral_cell_shift hc
-    (fun x y => by simp only [bandEnergy_period₁]) (fun x y => by simp only [bandEnergy_period₂])
-    (π, π)]
-  simp only [Function.comp, bandEnergy, blochSum_shift, sq_sqrt hT'.le, h3]
-  ring
+  rw [specificHeat_eq _ _ _ hT, mul_div_assoc]
 
 end GrapheneLowTemp

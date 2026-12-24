@@ -1,1 +1,2 @@
-import GrapheneLowTemp.Corollaries
+import GrapheneLowTemp.Susceptibility
+import GrapheneLowTemp.Crystal

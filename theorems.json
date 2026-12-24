@@ -1,6 +1,6 @@
 {
   "project": "graphene-lowtemp-lean",
-  "description": "Machine-checked (Lean 4) low-temperature laws for the electronic specific heat of graphene and strained honeycomb lattices in the nearest-neighbour tight-binding model.",
+  "description": "Machine-checked (Lean 4) low-temperature laws for the electronic specific heat and spin susceptibility of graphene and strained honeycomb lattices in the nearest-neighbour tight-binding model.",
   "topics": [
     "graphene",
     "strained graphene",
@@ -12,13 +12,17 @@
     "electronic specific heat",
     "low temperature asymptotics",
     "formal verification",
-    "Lean 4"
+    "Lean 4",
+    "spin susceptibility",
+    "Pauli susceptibility",
+    "thermodynamic limit"
   ],
   "conventions": {
     "temperature": "k_B = 1; T has units of energy",
     "specific_heat": "per unit cell (2 atoms), both spins, in units of k_B; divide by 2 for per-atom values",
     "filling": "half filling (undoped)",
-    "labelling": "t3 is the strongest bond in the merging and gapped theorems"
+    "labelling": "t3 is the strongest bond in the merging and gapped theorems",
+    "susceptibility": "per unit cell, in units where the electron magnetic moment is 1 (a spin +-1 level at E moves to E -+ h)"
   },
   "lean_toolchain": "leanprover/lean4:v4.37.1",
   "mathlib": "v4.37.1",
@@ -197,11 +201,160 @@
       "definitions_used": [
         "GrapheneLowTemp.zetaSum"
       ]
+    },
+    {
+      "name": "GrapheneLowTemp.spinSusceptibility_semimetal",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "main result",
+      "statement": "Semimetal phase (strict triangle inequalities): spinSusceptibility(T)/T -> 2*log(2)/(pi*S) as T -> 0+, S = area of the triangle with the three hoppings as sides.",
+      "definitions_used": [
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.triangleArea"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.spinSusceptibility_merging",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "main result",
+      "statement": "Merging point t3 = t1+t2: spinSusceptibility(T)/sqrt(T) converges to pi^(-2) * (t1*t2*(t1+t2)/2)^(-1/2) * J * sqrt(pi)*Gamma(1/4)/Gamma(3/4), with J = integral over r>0 of sqrt(r)*e^r/(e^r+1)^2 (J > 0, about 0.536 numerically).",
+      "definitions_used": [
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.spinWeight"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.ratio_semimetal",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "main result",
+      "statement": "Semimetal phase: specificHeat/(T*spinSusceptibility) -> 9*zeta(3)/(2*log 2) (about 7.80), the same for all hoppings.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization",
+        "GrapheneLowTemp.zetaSum"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.ratio_merging",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "main result",
+      "statement": "Merging point: specificHeat/(T*spinSusceptibility) -> (1-2^(-3/2))*Gamma(7/2)*zeta(5/2)/J (about 5.38 numerically), the same for all t1,t2 > 0; J as in spinSusceptibility_merging.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization",
+        "GrapheneLowTemp.zetaSum",
+        "GrapheneLowTemp.spinWeight"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.ratio_gapped",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "main result",
+      "statement": "Gapped phase, every T > 0: specificHeat/(T*spinSusceptibility) >= (Delta/T)^2 with Delta = t3-t1-t2, hence it diverges as T -> 0+.",
+      "definitions_used": [
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.crystalSpecificHeat_tendsto",
+      "file": "GrapheneLowTemp/Crystal.lean",
+      "role": "main result",
+      "statement": "For fixed T > 0, the specific heat per unit cell of the finite N x N crystal with periodic boundary conditions, defined from the eigenvalues of its 2N^2 x 2N^2 real-space Hamiltonian, converges to specificHeat(T) as N -> infinity.",
+      "definitions_used": [
+        "GrapheneLowTemp.crystalHamiltonian",
+        "GrapheneLowTemp.hop",
+        "GrapheneLowTemp.crystalEnergy",
+        "GrapheneLowTemp.crystalSpecificHeat",
+        "GrapheneLowTemp.specificHeat",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.crystalEnergy_tendsto",
+      "file": "GrapheneLowTemp/Crystal.lean",
+      "role": "supporting",
+      "statement": "The energy per unit cell of the finite crystal converges to energyPerCell as N -> infinity.",
+      "definitions_used": [
+        "GrapheneLowTemp.crystalHamiltonian",
+        "GrapheneLowTemp.hop",
+        "GrapheneLowTemp.crystalEnergy",
+        "GrapheneLowTemp.crystalSpecificHeat",
+        "GrapheneLowTemp.energyPerCell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.crystalHamiltonian_charpoly",
+      "file": "GrapheneLowTemp/Crystal.lean",
+      "role": "main result",
+      "statement": "Exact spectrum of the finite crystal: the characteristic polynomial of the real-space Hamiltonian is the product over the N^2 allowed momenta of (X - eps(k))(X + eps(k)).",
+      "definitions_used": [
+        "GrapheneLowTemp.crystalHamiltonian",
+        "GrapheneLowTemp.hop",
+        "GrapheneLowTemp.momentum",
+        "GrapheneLowTemp.bandEnergy"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.semimetal_average",
+      "file": "GrapheneLowTemp/Dirac.lean",
+      "role": "general tool",
+      "statement": "For any continuous nonnegative weight phi decaying at least like (1+x)^(-4) on x >= 0, integral over the cell of phi(eps(k)/T) divided by T^2 tends to (2*pi/S)*integral of x*phi(x). Use it for other thermal quantities.",
+      "definitions_used": [
+        "GrapheneLowTemp.IsThermalWeight",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.triangleArea"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.merging_average",
+      "file": "GrapheneLowTemp/Merging.lean",
+      "role": "general tool",
+      "statement": "Same at the merging point: divided by T^(3/2), the integral tends to (t1*t2*(t1+t2)/2)^(-1/2) * integral of sqrt(x)*phi(x) * sqrt(pi)*Gamma(1/4)/Gamma(3/4).",
+      "definitions_used": [
+        "GrapheneLowTemp.IsThermalWeight",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.cell"
+      ]
+    },
+    {
+      "name": "GrapheneLowTemp.spinSusceptibility_eq",
+      "file": "GrapheneLowTemp/Susceptibility.lean",
+      "role": "supporting",
+      "statement": "spinSusceptibility(T) = pi^(-2)/T * integral over the cell of e^x/(e^x+1)^2 at x = eps(k)/T.",
+      "definitions_used": [
+        "GrapheneLowTemp.spinSusceptibility",
+        "GrapheneLowTemp.magnetization",
+        "GrapheneLowTemp.bandEnergy",
+        "GrapheneLowTemp.fermi",
+        "GrapheneLowTemp.cell",
+        "GrapheneLowTemp.spinWeight"
+      ]
     }
   ],
   "definitions_files": [
     "GrapheneLowTemp/Defs.lean",
-    "GrapheneLowTemp/Kernel.lean"
+    "GrapheneLowTemp/Kernel.lean",
+    "GrapheneLowTemp/Susceptibility.lean",
+    "GrapheneLowTemp/Crystal.lean"
   ],
   "prior_work": [
     {
@@ -219,8 +372,8 @@
     "disorder",
     "doping / nonzero chemical potential",
     "next-nearest-neighbour hopping",
-    "derivation of the momentum-space average from a finite real-space lattice (taken as the definition)",
-    "an explicit error bound at finite T for the T^2 and T^(3/2) laws",
+    "orbital magnetism (only the spin response is treated)",
+    "an explicit error bound at finite T for the power laws, or at finite N for the crystal",
     "how the hoppings depend on strain"
   ]
 }

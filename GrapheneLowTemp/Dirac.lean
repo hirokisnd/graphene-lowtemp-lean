@@ -6,6 +6,21 @@ open MeasureTheory Real Set Filter Topology
 
 namespace GrapheneLowTemp
 
+/-- The properties of a thermal weight `φ(ε/T)` that the low-temperature limits use. -/
+structure IsThermalWeight (φ : ℝ → ℝ) : Prop where
+  continuous : Continuous φ
+  nonneg : ∀ x, 0 ≤ φ x
+  decay : ∃ M : ℝ, 0 ≤ M ∧ ∀ x, 0 ≤ x → φ x ≤ M * ((1 + x) ^ 4)⁻¹
+
+lemma IsThermalWeight.le_of_le {φ : ℝ → ℝ} (_ : IsThermalWeight φ) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ x, 0 ≤ x → φ x ≤ M * ((1 + x) ^ 4)⁻¹) {a x : ℝ} (ha : 0 ≤ a) (h : a ≤ x) :
+    φ x ≤ M * ((1 + a) ^ 4)⁻¹ := by
+  refine (hM x (ha.trans h)).trans ?_
+  gcongr
+
+lemma isThermalWeight_kernel : IsThermalWeight kernel :=
+  ⟨continuous_kernel, kernel_nonneg, 3000, by norm_num, fun _ => kernel_le_pow⟩
+
 /-! ### One cone -/
 
 /-- Near a nondegenerate zero the function grows at least linearly, on a whole compact set on which
@@ -50,38 +65,39 @@ lemma exists_linear_lower_bound {f : ℝ × ℝ → ℂ} (hf : Continuous f) {R 
       exact (mul_le_mul_of_nonneg_right (min_le_right _ _) (norm_nonneg _)).trans h1
 
 /-- Low-temperature contribution of a region that contains one conical zero. -/
-lemma cone_limit {f : ℝ × ℝ → ℂ} (hf : Continuous f) {R : Set (ℝ × ℝ)}
+lemma cone_limit {φ : ℝ → ℝ} (hφ : IsThermalWeight φ) {f : ℝ × ℝ → ℂ} (hf : Continuous f) {R : Set (ℝ × ℝ)}
     (hR : MeasurableSet R) {K : ℝ × ℝ} (hKR : R ∈ 𝓝 K) {L : ℝ × ℝ →L[ℝ] ℂ}
     (hL : HasFDerivAt f L K) (hK : f K = 0) {c : ℝ} (hc : 0 < c)
     (hlow : ∀ k ∈ R, c * ‖k - K‖ ≤ ‖f k‖) :
-    Tendsto (fun T : ℝ => (∫ k in R, kernel (‖f k‖ / T)) / T ^ 2) (𝓝[>] 0)
-      (𝓝 (∫ q, kernel ‖L q‖)) := by
-  have hsub : ∀ T : ℝ, 0 < T → (∫ k in R, kernel (‖f k‖ / T)) / T ^ 2
-      = ∫ q : ℝ × ℝ, R.indicator (fun k => kernel (‖f k‖ / T)) (K + T • q) := by
+    Tendsto (fun T : ℝ => (∫ k in R, φ (‖f k‖ / T)) / T ^ 2) (𝓝[>] 0)
+      (𝓝 (∫ q, φ ‖L q‖)) := by
+  obtain ⟨M, hM0, hM⟩ := hφ.decay
+  have hsub : ∀ T : ℝ, 0 < T → (∫ k in R, φ (‖f k‖ / T)) / T ^ 2
+      = ∫ q : ℝ × ℝ, R.indicator (fun k => φ (‖f k‖ / T)) (K + T • q) := by
     intro T hT
     have h1 := Measure.integral_comp_smul (volume : Measure (ℝ × ℝ))
-      (fun q => R.indicator (fun k => kernel (‖f k‖ / T)) (K + q)) T
-    rw [h1, integral_add_left_eq_self (fun k => R.indicator (fun k => kernel (‖f k‖ / T)) k) K,
+      (fun q => R.indicator (fun k => φ (‖f k‖ / T)) (K + q)) T
+    rw [h1, integral_add_left_eq_self (fun k => R.indicator (fun k => φ (‖f k‖ / T)) k) K,
       integral_indicator hR]
     simp only [Module.finrank_prod, Module.finrank_self, smul_eq_mul]
     rw [abs_of_nonneg (by positivity)]
     norm_num
     field_simp
   refine Tendsto.congr' (f₁ := fun T : ℝ =>
-    ∫ q : ℝ × ℝ, R.indicator (fun k => kernel (‖f k‖ / T)) (K + T • q)) ?_ ?_
+    ∫ q : ℝ × ℝ, R.indicator (fun k => φ (‖f k‖ / T)) (K + T • q)) ?_ ?_
   · filter_upwards [self_mem_nhdsWithin] with T hT using (hsub T hT).symm
   refine tendsto_integral_filter_of_dominated_convergence
-    (fun q : ℝ × ℝ => 3000 * ((1 + c * ‖q‖) ^ 4)⁻¹) ?_ ?_ ?_ ?_
+    (fun q : ℝ × ℝ => M * ((1 + c * ‖q‖) ^ 4)⁻¹) ?_ ?_ ?_ ?_
   · refine Eventually.of_forall fun T => ?_
-    have h1 : Measurable (R.indicator (fun k => kernel (‖f k‖ / T))) :=
-      (continuous_kernel.comp (hf.norm.div_const T)).measurable.indicator hR
+    have h1 : Measurable (R.indicator (fun k => φ (‖f k‖ / T))) :=
+      (hφ.continuous.comp (hf.norm.div_const T)).measurable.indicator hR
     exact (h1.comp (by fun_prop)).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin] with T hT
     have hT' : (0 : ℝ) < T := hT
     refine Eventually.of_forall fun q => ?_
     by_cases hq : K + T • q ∈ R
-    · rw [indicator_of_mem hq, Real.norm_of_nonneg (kernel_nonneg _)]
-      refine kernel_le_pow_of_le (by positivity) ?_
+    · rw [indicator_of_mem hq, Real.norm_of_nonneg (hφ.nonneg _)]
+      refine hφ.le_of_le hM0 hM (by positivity) ?_
       have h1 := hlow _ hq
       rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hT'.le] at h1
       rw [le_div_iff₀ hT']
@@ -90,7 +106,7 @@ lemma cone_limit {f : ℝ × ℝ → ℂ} (hf : Continuous f) {R : Set (ℝ × �
       positivity
   · have h1 := integrable_one_add_norm (E := ℝ × ℝ) (μ := volume) (r := 4)
       (by simp [Module.finrank_prod]; norm_num)
-    have h2 := (h1.comp_smul hc.ne').const_mul 3000
+    have h2 := (h1.comp_smul hc.ne').const_mul M
     refine h2.congr (Eventually.of_forall fun q => ?_)
     simp only
     rw [norm_smul, Real.norm_of_nonneg hc.le, rpow_neg (by positivity),
@@ -107,7 +123,7 @@ lemma cone_limit {f : ℝ × ℝ → ℂ} (hf : Continuous f) {R : Set (ℝ × �
       filter_upwards [self_mem_nhdsWithin] with t ht
       have ht' : (0 : ℝ) < t := ht
       rw [norm_smul, norm_inv, Real.norm_of_nonneg ht'.le, inv_mul_eq_div]
-    refine ((continuous_kernel.tendsto _).comp hs').congr' ?_
+    refine ((hφ.continuous.tendsto _).comp hs').congr' ?_
     have hmem : ∀ᶠ t in 𝓝[>] (0 : ℝ), K + t • q ∈ R := by
       have h1 : Tendsto (fun t : ℝ => K + t • q) (𝓝[>] 0) (𝓝 K) := by
         have h2 : Continuous fun t : ℝ => K + t • q := by fun_prop
@@ -143,15 +159,17 @@ lemma integral_comp_matrix {φ : ℝ × ℝ → ℝ} (hφ : Measurable φ) {a b 
     (by fun_prop) hφ.aestronglyMeasurable, h1, integral_smul_measure,
     ENNReal.toReal_ofReal (abs_nonneg _), abs_inv, smul_eq_mul]
 
-lemma integral_cone {z w : ℂ} (hd : z.re * w.im - w.re * z.im ≠ 0) :
-    ∫ q, kernel ‖coneMap z w q‖ = |z.re * w.im - w.re * z.im|⁻¹ * (9 * π * zetaSum 3) := by
-  have hm : Measurable fun p : ℝ × ℝ => kernel ‖Complex.measurableEquivRealProd.symm p‖ :=
-    continuous_kernel.measurable.comp
+lemma integral_cone {φ : ℝ → ℝ} (hφ : Continuous φ) {z w : ℂ}
+    (hd : z.re * w.im - w.re * z.im ≠ 0) :
+    ∫ q, φ ‖coneMap z w q‖
+      = |z.re * w.im - w.re * z.im|⁻¹ * (2 * π * ∫ x in Ioi (0 : ℝ), x * φ x) := by
+  have hm : Measurable fun p : ℝ × ℝ => φ ‖Complex.measurableEquivRealProd.symm p‖ :=
+    hφ.measurable.comp
       (measurable_norm.comp Complex.measurableEquivRealProd.symm.measurable)
   have h1 := integral_comp_matrix hm hd
-  have h2 : ∫ p : ℝ × ℝ, kernel ‖Complex.measurableEquivRealProd.symm p‖ = ∫ w : ℂ, kernel ‖w‖ :=
-    Complex.volume_preserving_equiv_real_prod.symm.integral_comp' (g := fun w : ℂ => kernel ‖w‖)
-  rw [h2, integral_kernel_norm] at h1
+  have h2 : ∫ p : ℝ × ℝ, φ ‖Complex.measurableEquivRealProd.symm p‖ = ∫ w : ℂ, φ ‖w‖ :=
+    Complex.volume_preserving_equiv_real_prod.symm.integral_comp' (g := fun w : ℂ => φ ‖w‖)
+  rw [h2, integral_radial] at h1
   rw [← h1]
   refine integral_congr_ae (Eventually.of_forall fun q => ?_)
   simp only
@@ -322,13 +340,13 @@ lemma exists_dirac_point {t₁ t₂ t₃ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t�
     rw [h4, sqrt_sq (by positivity)]
     ring
 
-/-- **Semimetal phase.** If the three hoppings satisfy the strict triangle inequalities, the
-electronic specific heat per unit cell obeys `C(T) / T² → 9 ζ(3) / (π S)`, where `S` is the area of
-the triangle whose sides are the three hoppings. -/
-theorem specificHeat_semimetal {t₁ t₂ t₃ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) (h₃ : 0 < t₃)
+/-- **Semimetal phase, any thermal weight.** The momentum integral of `φ(ε(k)/T)` is asymptotic to
+`(2π/S) (∫₀^∞ x φ(x) dx) T²`. The hoppings enter only through the triangle area `S`. -/
+theorem semimetal_average {φ : ℝ → ℝ} (hφ : IsThermalWeight φ) {t₁ t₂ t₃ : ℝ}
+    (h₁ : 0 < t₁) (h₂ : 0 < t₂) (h₃ : 0 < t₃)
     (h₁₂ : t₃ < t₁ + t₂) (h₂₃ : t₁ < t₂ + t₃) (h₁₃ : t₂ < t₁ + t₃) :
-    Tendsto (fun T => specificHeat t₁ t₂ t₃ T / T ^ 2) (𝓝[>] 0)
-      (𝓝 (9 * zetaSum 3 / (π * triangleArea t₁ t₂ t₃))) := by
+    Tendsto (fun T => (∫ k in cell, φ (bandEnergy t₁ t₂ t₃ k / T)) / T ^ 2) (𝓝[>] 0)
+      (𝓝 (2 * π / triangleArea t₁ t₂ t₃ * ∫ x in Ioi (0 : ℝ), x * φ x)) := by
   obtain ⟨K, hKi, hK0, huniq, harea⟩ := exists_dirac_point h₁ h₂ h₃ h₁₂ h₂₃ h₁₃
   have hsin : 0 < sin K.1 := sin_pos_of_pos_of_lt_pi hKi.1.1 hKi.1.2
   have hS : 0 < triangleArea t₁ t₂ t₃ := by
@@ -350,21 +368,40 @@ theorem specificHeat_semimetal {t₁ t₂ t₃ : ℝ} (h₁ : 0 < t₁) (h₂ : 
   have hnhds : halfCell ∈ 𝓝 K :=
     mem_of_superset ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds hKi)
       (prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self)
-  have hlim := (cone_limit (continuous_blochSum t₁ t₂ t₃) measurableSet_halfCell hnhds hder hK0
-    hc hlow).const_mul ((π ^ 2)⁻¹ * 2)
-  rw [integral_cone hd, hdet, abs_of_pos (by positivity)] at hlim
-  have hval : (π ^ 2)⁻¹ * 2 * ((2 * triangleArea t₁ t₂ t₃)⁻¹ * (9 * π * zetaSum 3))
-      = 9 * zetaSum 3 / (π * triangleArea t₁ t₂ t₃) := by
-    have := pi_pos
+  have hlim := (cone_limit hφ (continuous_blochSum t₁ t₂ t₃) measurableSet_halfCell hnhds hder hK0
+    hc hlow).const_mul 2
+  rw [integral_cone hφ.continuous hd, hdet, abs_of_pos (by positivity)] at hlim
+  have hval : 2 * ((2 * triangleArea t₁ t₂ t₃)⁻¹ * (2 * π * ∫ x in Ioi (0 : ℝ), x * φ x))
+      = 2 * π / triangleArea t₁ t₂ t₃ * ∫ x in Ioi (0 : ℝ), x * φ x := by
     field_simp
   rw [hval] at hlim
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with T hT
-  rw [specificHeat_eq _ _ _ hT, integral_cell_eq
-    (h := fun k => kernel (bandEnergy t₁ t₂ t₃ k / T))
-    (continuous_kernel.comp ((continuous_bandEnergy t₁ t₂ t₃).div_const T))
+  rw [integral_cell_eq (h := fun k => φ (bandEnergy t₁ t₂ t₃ k / T))
+    (hφ.continuous.comp ((continuous_bandEnergy t₁ t₂ t₃).div_const T))
     (fun k => by simp only [bandEnergy_neg])]
   simp only [bandEnergy]
   ring
+
+/-- **Semimetal phase.** If the three hoppings satisfy the strict triangle inequalities, the
+electronic specific heat per unit cell obeys `C(T) / T² → 9 ζ(3) / (π S)`, where `S` is the area of
+the triangle whose sides are the three hoppings. -/
+theorem specificHeat_semimetal {t₁ t₂ t₃ : ℝ} (h₁ : 0 < t₁) (h₂ : 0 < t₂) (h₃ : 0 < t₃)
+    (h₁₂ : t₃ < t₁ + t₂) (h₂₃ : t₁ < t₂ + t₃) (h₁₃ : t₂ < t₁ + t₃) :
+    Tendsto (fun T => specificHeat t₁ t₂ t₃ T / T ^ 2) (𝓝[>] 0)
+      (𝓝 (9 * zetaSum 3 / (π * triangleArea t₁ t₂ t₃))) := by
+  have h := (semimetal_average isThermalWeight_kernel h₁ h₂ h₃ h₁₂ h₂₃ h₁₃).const_mul (π ^ 2)⁻¹
+  rw [integral_mul_kernel] at h
+  have e : (π ^ 2)⁻¹ * (2 * π / triangleArea t₁ t₂ t₃ * (9 / 2 * zetaSum 3))
+      = 9 * zetaSum 3 / (π * triangleArea t₁ t₂ t₃) := by
+    have := pi_pos
+    rw [div_mul_eq_mul_div, ← mul_div_assoc, mul_comm π (triangleArea _ _ _),
+      ← div_div, div_right_comm]
+    congr 1
+    field_simp
+  rw [e] at h
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with T hT
+  rw [specificHeat_eq _ _ _ hT, mul_div_assoc]
 
 end GrapheneLowTemp

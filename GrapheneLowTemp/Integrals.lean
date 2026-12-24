@@ -138,14 +138,14 @@ lemma integral_sqrt_mul_kernel : ∫ x in Ioi (0 : ℝ), x ^ (1 / 2 : ℝ) * ker
   rw [← mul_assoc, ← rpow_natCast x 2, ← rpow_add hx']
   norm_num
 
-/-- The isotropic cone: integral of the kernel over the complex plane. -/
-theorem integral_kernel_norm : ∫ w : ℂ, kernel ‖w‖ = 9 * π * zetaSum 3 := by
-  rw [integral_fun_norm_addHaar volume kernel, Complex.finrank_real_complex]
+/-- The isotropic cone: integral of a radial function over the complex plane. -/
+theorem integral_radial (φ : ℝ → ℝ) :
+    ∫ w : ℂ, φ ‖w‖ = 2 * π * ∫ x in Ioi (0 : ℝ), x * φ x := by
+  rw [integral_fun_norm_addHaar volume φ, Complex.finrank_real_complex]
   have : (volume : Measure ℂ).real (Metric.ball 0 1) = π := by
     simp [Measure.real, Complex.volume_ball]
   rw [this]
   simp only [Nat.add_one_sub_one, pow_one, smul_eq_mul, nsmul_eq_mul]
-  rw [integral_mul_kernel]
   push_cast; ring
 
 /-! ### The semi-Dirac integral -/
@@ -320,13 +320,5 @@ theorem angular_eq : angular = √π * Gamma (1 / 4) / Gamma (3 / 4) := by
   have hG : 0 < Gamma (3 / 4) := Gamma_pos_of_pos (by norm_num)
   field_simp
   linarith
-
-/-- The semi-Dirac dispersion: integral of the kernel over the plane. -/
-theorem integral_kernel_semi : ∫ q : ℝ × ℝ, kernel √(q.1 ^ 2 + (q.2 ^ 2) ^ 2)
-    = (1 - 2 ^ (-(3 / 2) : ℝ)) * (Gamma (7 / 2) * zetaSum (5 / 2))
-      * (√π * Gamma (1 / 4) / Gamma (3 / 4)) := by
-  rw [semi_polar continuous_kernel (M := 3000)
-    (fun r hr => by rw [abs_of_nonneg (kernel_nonneg r)]; exact kernel_le_pow hr),
-    integral_sqrt_mul_kernel, angular_eq]
 
 end GrapheneLowTemp

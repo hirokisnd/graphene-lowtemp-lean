@@ -1,7 +1,7 @@
 # graphene-lowtemp-lean
 
-グラフェンの低温での電子比熱の法則を、[Lean 4](https://lean-lang.org) で機械検証した定理集です。
-Machine-checked low-temperature laws for the electronic specific heat of graphene and strained honeycomb lattices.
+グラフェンの低温での電子比熱とスピン磁化率の法則を、[Lean 4](https://lean-lang.org) で機械検証した定理集です。
+Machine-checked low-temperature laws for the electronic specific heat and spin susceptibility of graphene and strained honeycomb lattices.
 
 A machine-readable index of all theorems, conventions and limits is in [`theorems.json`](theorems.json).
 
@@ -25,9 +25,31 @@ The constant at the merging point is
 
 `(1 - 2^{-3/2}) Γ(7/2) ζ(5/2) · √π Γ(1/4)/Γ(3/4) / (π² √(t₁ t₂ (t₁+t₂)/2))`.
 
+## Spin susceptibility and a ratio that ignores strain / 磁化率と、ひずみによらない比
+
+`χ(T)` is the zero-field spin susceptibility per unit cell, in units where the electron's magnetic moment is 1.
+
+| Phase / 状態 | `χ` as `T → 0` | `C / (T χ)` as `T → 0` | Theorems |
+|---|---|---|---|
+| Semimetal / 半金属 | `χ / T → 2 log 2 / (π S)` | `→ 9 ζ(3) / (2 log 2)` ≈ 7.80 | `spinSusceptibility_semimetal`, `ratio_semimetal` |
+| Merging point / 境目 | `χ / √T →` positive constant | `→` another constant ≈ 5.38 | `spinSusceptibility_merging`, `ratio_merging` |
+| Gapped / ギャップあり | | `≥ (Δ/T)²` at every `T`, so it diverges | `ratio_gapped` |
+
+In the first two rows the limit of the ratio is the same for every choice of hoppings. 上の2つの状態では、比の極限は飛び移りの強さによりません。The decimal values are numerical, not proved.
+
+## From a finite crystal / 有限の結晶から
+
+The definitions above average over a continuum of momenta. That is justified here: the `N × N` crystal with periodic boundary conditions is written as a matrix on its `2N²` atoms, its exact spectrum is computed (`crystalHamiltonian_charpoly`), and its specific heat per cell converges to `specificHeat` as `N → ∞` (`crystalSpecificHeat_tendsto`).
+
+有限の大きさの結晶のハミルトニアンから出発して、その比熱が `specificHeat` に収束することも証明しています。
+
+To treat another thermal quantity, use the general theorems `semimetal_average` and `merging_average`.
+
 ## What is new and what is not / 新しい点と既知の点
 
 The `T²` and `T^{3/2}` laws are known physics. [arXiv:2306.14128](https://arxiv.org/abs/2306.14128) gives both coefficients, for equal hoppings and for `(t, t, 2t)`, by replacing the lattice with a continuum model near the Dirac points, and checks them numerically. The values proved here agree with its equations (10) and (11). This repository proves them for the lattice model itself, with no continuum approximation, and for arbitrary positive hoppings.
+
+The susceptibility and the ratio follow from the same densities of states, so physicists would expect these results. What is added is the proof.
 
 We did not find an earlier rigorous or machine-checked proof, or the triangle-area form of the coefficient, in a web and GitHub code search on 2026-12-24. That search was not exhaustive. If you know one, please open an issue.
 
@@ -37,13 +59,13 @@ We did not find an earlier rigorous or machine-checked proof, or the triangle-ar
 
 - Electron–electron interactions, disorder, doping, next-nearest-neighbour hopping.
 - The lattice-vibration (phonon) specific heat, which dominates in real graphene over most temperatures. 実際のグラフェンの比熱の大部分は格子振動によるもので、ここでは扱っていません。
-- The passage from a finite real-space lattice to the momentum average. The average is taken as the definition of the energy.
-- An explicit error bound at finite temperature for the `T²` and `T^{3/2}` laws.
+- Orbital magnetism. Only the response of the electron spin is treated.
+- Explicit error bounds at finite temperature for the power laws, or at finite `N` for the crystal.
 - How the hoppings depend on a given strain.
 
 ## What a human needs to check / 人が確かめる箇所
 
-Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean) and the statements of the theorems in the table need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
+Lean checks the proofs. Only the definitions in [`GrapheneLowTemp/Defs.lean`](GrapheneLowTemp/Defs.lean), the definitions at the top of [`Susceptibility.lean`](GrapheneLowTemp/Susceptibility.lean) and [`Crystal.lean`](GrapheneLowTemp/Crystal.lean), and the statements of the theorems in the tables need reading. 証明の正しさは Lean が判定するので、読む必要があるのは定義と定理の文だけです。
 
 ## Build
 
