@@ -18,7 +18,7 @@ Model: nearest-neighbour hopping 2.7 eV, edge bonds 12 % stronger, coherent tran
 
 So routes in which the crystal forms its own edges are preferable to routes that cut. 切るより、結晶が自分で縁を作る方法が有利です。
 
-**2. In an array, one width class in three spoils the result** (`ribbon_arrays.py`). Smooth armchair ribbons fall into three classes by the number `N` of atom rows. The class `N = 3p + 2` has a gap of only about 0.1 eV at 2 nm. Growth that controls the width to 0.1 nm still produces all three classes.
+**2. In an array, ribbons with a small gap spoil the result** (`ribbon_arrays.py`). Smooth armchair ribbons fall into three classes by the number `N` of atom rows. Without electron–electron interaction, the class `N = 3p + 2` has a gap of only about 0.1 eV at 2 nm, and controlling the width to 0.1 nm still leaves all three classes.
 
 | Mean width ± spread | All ribbons together, on/off | Without the class `3p + 2` |
 |---|---|---|
@@ -26,12 +26,38 @@ So routes in which the crystal forms its own edges are preferable to routes that
 | 2.0 ± 0.2 nm | 2×10¹ | 5×10³ |
 | 1.5 ± 0.2 nm | 2×10¹ | 3×10⁴ |
 
-## Proposal (untested) / 提案(未検証)
+**This model is probably too pessimistic.** [Wang et al. 2008](https://web.stanford.edu/group/dailab/Reprint/135.%20Room-Temperature%20All-Semiconducting%20Sub-10-nm%20Graphene%20Nanoribbon%20Field-Effect%20Transistors.pdf) measured about 40 ribbons below 10 nm and found all of them semiconducting. [GW calculations](https://ar5iv.arxiv.org/html/0706.1589) for ribbons in vacuum give the smallest class 0.6 eV at 2 nm instead of 0.1 eV; a ribbon on an insulator should lie in between.
 
-Combine two known processes:
+## Can the small-gap ribbons be burnt away? / ギャップの小さい帯だけを焼き切れるか
 
-1. Grow ribbons on Ge(001) from molecular seeds and stop early. [Published growth](https://pmc.ncbi.nlm.nih.gov/articles/PMC9151757/) gives 2.1 nm after 6 minutes at 920 °C in a tube furnace, widening by 2.6 nm per hour.
-2. Transfer the ribbons and make contacts and a gate, as in the same paper.
-3. Remove the small-gap third by the method used for metallic carbon nanotubes: hold the wide-gap ribbons off with the gate and raise the drain voltage until the conducting ones burn. For [nanotube arrays](https://pubs.rsc.org/en/content/articlehtml/2014/nr/c4nr01690d) this raised on/off from about 2 to about 10⁴. We found no report of it for graphene ribbons, but the search was brief.
+Metallic carbon nanotubes are removed from [transistor arrays](https://pubs.rsc.org/en/content/articlehtml/2014/nr/c4nr01690d) by holding the others off with the gate and raising the drain voltage. `burn_array.py` asks whether the same works for ribbons: 3,000 random ribbons, tunnelling leakage through the wide-gap ones, self-heating, and breakdown at 600 °C as [measured for wider ribbons](https://arxiv.org/abs/1104.1241). Gaps are taken from the LDA fits (pessimistic), the GW fits (optimistic) or their mean. All cases are in `burn_results.json`.
 
-What could fail: the small-gap ribbons are not metals and the gate may not separate the classes clearly; heat may damage neighbours; transfer residue and contacts may dominate in ribbons this narrow. **Cheapest first test:** burn individual 2 nm ribbons, or a sparse array, and compare on/off before and after.
+Share of ribbons kept when the array reaches an on/off ratio of 10⁴ ("–": not reached):
+
+| Width | Channel | Oxide | Before (LDA / mean / GW) | Kept: LDA gaps | Kept: mean gaps | Kept: GW gaps |
+|---|---|---|---|---|---|---|
+| 2.0 nm | 200 nm or less | 15 nm | 2×10¹ / 2×10³ / 1×10⁵ | – | 72 % | no burning needed |
+| 2.0 nm | 200 nm | 300 nm | same | 24 % | 74 % | no burning needed |
+| 2.0 nm | 50 nm | 90 nm | same | – | 72 % | no burning needed |
+| 3.5 nm | 200 nm | 300 nm | 7 / 1×10² / 2×10³ | – | 42 % | 72 % |
+| 3.5 nm | 50 nm | 90 nm | same | – | – | 66 % |
+
+- **It works in principle** for ribbons 2 nm wide with a channel of about 200 nm on a thick oxide (90–300 nm), at drain voltages of about 2–4 V and a gate of opposite sign at up to half that voltage. A thick oxide keeps the field at the contacts low, so wide-gap ribbons leak less. 幅2nm、長さ約200nm、厚い絶縁膜なら、原理的には選び分けられます。
+- **Short channels are the weak point.** Below about 100 nm the voltage window narrows and more good ribbons are lost.
+- With other assumptions (oxide boundary resistance 1–5×10⁻⁸ m²K/W, twice the saturation current, longer mean free path) the result for mean gaps stays at 72–74 %. With LDA gaps it ranges from impossible to 36 %.
+- Check against experiment: for the 2 nm wide, 236 nm long ribbon of Wang et al. the model gives 3.1 µA at 1 V; about 4 µA was measured. The leakage is overestimated (model on/off about 10² for a 0.6 eV gap; more than 10⁶ was measured), so real selectivity may be better.
+
+## Correction to the first proposal / 最初の案の訂正
+
+The first version of this page proposed stopping growth on Ge(001) after 6 minutes, at a width of 2.1 nm. **That does not work as it stands:** in the [same paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9151757/) those ribbons are only 13 ± 4.5 nm long. Ribbons 3.5 nm wide are 72 ± 26 nm long. Burning needs about 200 nm. 幅2.1nmの帯は長さが約13nmしかなく、そのままでは使えません。
+
+**The missing piece is length: ribbons about 2 nm wide and at least 200 nm long, with smooth edges.** Two untested ways to get there:
+
+1. **Grow long, then trim.** [Ribbons on Ge(001)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4918381/) wider than about 5 nm can be over 30 times longer than wide, with edge roughness below 0.5 nm. [O₂/NH₃ at 800 °C](https://arxiv.org/abs/1007.3226) removes about 0.6 nm of width per minute. The earlier trimming experiment was limited by rough lithographic edges, which grown ribbons avoid. The open question is whether trimming keeps the edges smooth.
+2. **Start from ribbons grown in hBN stacks**, which are [3–5 nm wide and up to 0.25 mm long](https://arxiv.org/abs/2403.11465), and grow them narrower. Burning needs air, so it would have to come before the ribbon is sealed.
+
+**Cheapest first test:** trim long ribbons on Ge(001) and measure edge roughness against width, before building any transistor. The strip calculation above gives the target: below 0.15 nm rms at 2–3 nm.
+
+## Not included / 扱っていないこと
+
+Transfer residue, charged impurities, contact variations beyond a simple spread, damage to neighbours by the field of a broken ribbon (in nanotube arrays this appears [below 120 nm spacing](https://arxiv.org/abs/1101.4040)), and edge roughness in the burning calculation.
