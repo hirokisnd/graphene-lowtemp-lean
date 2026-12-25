@@ -69,7 +69,7 @@ Cutting a periodic pattern of holes can turn graphene into a semiconductor. For 
 
 That second-order perturbation theory ties light masses to small gaps is textbook physics, and gap–mass relations have been studied for particular meshes (for example [doi:10.1063/1.4807426](https://doi.org/10.1063/1.4807426), of which we read only the title). What is added is an explicit constant, valid for all patterns at once, with a machine-checked proof. The constant is not claimed to be the best possible: in the list below `E_g / m` reaches 5.1 `t²`.
 
-[`patterns/`](patterns/) has a machine-readable list of all 2,048 patterns with up to 24 atoms per intact repeat unit, with their gaps and masses. That list is numerical, not proved. 24原子以下の全パターンの表も置いています。こちらは数値計算です。
+[`patterns/`](patterns/) has a machine-readable list of all 2,048 patterns with up to 24 atoms per intact repeat unit, with their gaps and masses. That list is numerical, not proved. 24原子以下の全パターンの表も置いています。こちらは数値計算です。 Nine of them were rechecked with density-functional theory in [`patterns/dft/`](patterns/dft/); only 10 of the 369 gapped patterns leave room for hydrogen at the hole edges.
 
 ## What is new and what is not / 新しい点と既知の点
 

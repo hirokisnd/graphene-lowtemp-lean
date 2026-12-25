@@ -5,6 +5,8 @@
 
 **This is a simple model, not a prediction for a real sample.** Electrons hop only between nearest neighbours with equal strength `t`; removed atoms leave the others in place; edges are assumed passivated; there are no interactions and no disorder. Real gaps will differ. 簡単な模型の結果で、実物のギャップを予言するものではありません。
 
+**Few of these patterns can have hydrogen edges.** Only 10 of the 369 gapped patterns leave room for hydrogen. Nine patterns were recomputed with density-functional theory in [`dft/`](dft/): gaps survive with hydrogen edges, but the simple model fails with nitrogen edges. 縁を水素でふさぐ余地があるのは10通りだけです。
+
 ## Conditions
 
 - Equally many atoms are removed from the two sublattices. (Otherwise the model always has states at zero energy.)
