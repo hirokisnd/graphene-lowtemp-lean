@@ -32,7 +32,7 @@ Gaps: plane waves at 500 eV for H1–H5, atomic-orbital basis (dzp) for N1–N4.
 - **PBE usually underestimates gaps.** Treat the values as estimates, probably too low, and use them to compare patterns.
 - Relaxation started from slightly displaced atoms in one repeat unit. Vibrational stability, larger reconstructions, and how to make such sheets were not examined.
 - No magnetism was found in H1, H3, H4 and N4 when starting from antiferromagnetic order; the others were not tested.
-- Whether these sheets have been studied before was not searched systematically.
+- Hydrogen-edged hole arrays in graphene have been studied with density-functional theory before, for example [arXiv:0904.1396](https://arxiv.org/abs/0904.1396) and [arXiv:1812.06249](https://arxiv.org/abs/1812.06249). We did not check whether these nine sheets, H2 in particular, are already in the literature.
 
 ## Method
 
