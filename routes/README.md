@@ -51,13 +51,32 @@ Share of ribbons kept when the array reaches an on/off ratio of 10⁴ ("–": no
 
 The first version of this page proposed stopping growth on Ge(001) after 6 minutes, at a width of 2.1 nm. **That does not work as it stands:** in the [same paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9151757/) those ribbons are only 13 ± 4.5 nm long. Ribbons 3.5 nm wide are 72 ± 26 nm long. Burning needs about 200 nm. 幅2.1nmの帯は長さが約13nmしかなく、そのままでは使えません。
 
-**The missing piece is length: ribbons about 2 nm wide and at least 200 nm long, with smooth edges.** Two untested ways to get there:
+**The missing piece is length: ribbons about 2 nm wide and about 200 nm long, with straight edges.** The next section looks at one way to get there.
 
-1. **Grow long, then trim.** [Ribbons on Ge(001)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4918381/) wider than about 5 nm can be over 30 times longer than wide, with edge roughness below 0.5 nm. [O₂/NH₃ at 800 °C](https://arxiv.org/abs/1007.3226) removes about 0.6 nm of width per minute. The earlier trimming experiment was limited by rough lithographic edges, which grown ribbons avoid. The open question is whether trimming keeps the edges smooth.
-2. **Start from ribbons grown in hBN stacks**, which are [3–5 nm wide and up to 0.25 mm long](https://arxiv.org/abs/2403.11465), and grow them narrower. Burning needs air, so it would have to come before the ribbon is sealed.
+## Grow long, then trim / 長く育ててから細く削る
 
-**Cheapest first test:** trim long ribbons on Ge(001) and measure edge roughness against width, before building any transistor. The strip calculation above gives the target: below 0.15 nm rms at 2–3 nm.
+**A suitable starting ribbon already exists.** [Growth on a 3 µm germanium film on a silicon wafer](https://par.nsf.gov/servlets/purl/10111508) (910 °C, CH₄ and H₂, 3 hours) gave a ribbon about 5 nm wide and 200 nm long, with edges that deviate by at most 0.24 nm over 10 nm. It has to lose about 1.5 nm on each side. 幅約5nm、長さ約200nmの帯は、シリコン基板上のゲルマニウム膜で既に作られています。
+
+Data: `trimmed_200nm.json` (transmission of each ribbon; energies as in `trimmed_transport.py`).
+
+`trim.c` removes edge atoms one pair at a time. Its single free parameter `s` says how much faster atoms leave at an existing notch than from a straight stretch of edge. For `s = 1` it reproduces an exactly solved growth model (`trim_roughness.py`, within about 4 %). `trimmed_transport.py` then computes the current through the trimmed ribbons, in the pessimistic model without electron–electron interaction.
+
+Ribbons 2 nm wide on average, 200 nm long, 16 samples per row:
+
+| `s` | Mean straight stretch of edge | On-conductance, 2e²/h (median) | On/off, all ribbons together |
+|---|---|---|---|
+| 1 | 0.4 nm | below 0.001 | no usable current |
+| 10³ | 9 nm | below 0.001 | no usable current |
+| 10⁴ | 26 nm | 0.07 | 2×10⁶ |
+| 10⁵ | 61 nm | 0.3 | 2×10⁶ |
+
+- **The target is `s` of about 10⁴ or more**, which means straight stretches of about 25 nm or longer after trimming. At 800 °C this needs an activation energy about 0.85 eV higher on a straight edge than at a notch (0.7 eV at 600 °C). 削ったあとに、まっすぐな縁が平均25nm以上続くことが目標です。
+- **Rare steps in the edge help.** A ribbon 200 nm long then contains stretches of different classes, and the stretch with the largest gap blocks the off-current. No ribbon in these samples was left with a small gap, so burning would not be needed. This may also be why measured ribbons were all semiconducting. With 40 nm channels the effect is weaker: some ribbons still leak, and the array reaches only about 10².
+- **Known gases may not reach the target.** O₂ with NH₃ was [described as isotropic](https://arxiv.org/abs/1007.3226), and Raman spectra showed rougher edges afterwards, though that experiment started from rough edges. In [molecular-beam oxidation](https://par.nsf.gov/servlets/purl/10507541) near 1000 °C, armchair atoms were removed first. Both point to a small `s`.
+- **Reversing the growth in H₂ is not a shortcut.** Growth is about 40 times faster in length than in width. If removal has the same ratio, trimming 3 nm of width costs about 120 nm of length.
+
+**Cheapest first test:** trim 5 nm ribbons on germanium with different gases and temperatures, and measure the length of straight stretches with a scanning tunnelling microscope. No transistor is needed. 最初の試験は、削った帯のまっすぐな部分の長さを顕微鏡で測るだけで済みます。
 
 ## Not included / 扱っていないこと
 
-Transfer residue, charged impurities, contact variations beyond a simple spread, damage to neighbours by the field of a broken ribbon (in nanotube arrays this appears [below 120 nm spacing](https://arxiv.org/abs/1101.4040)), and edge roughness in the burning calculation.
+Transfer residue, charged impurities, contact variations beyond a simple spread, damage to neighbours by the field of a broken ribbon (in nanotube arrays this appears [below 120 nm spacing](https://arxiv.org/abs/1101.4040)), and edge roughness in the burning calculation. In the trimming calculation: loss of phase coherence, which should raise the on-current of the rougher ribbons; removal of single atoms, facets in other directions, and any influence of the substrate on `s`, which is not known from experiment.

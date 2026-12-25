@@ -1,3 +1,4 @@
 .lake/
 out/
 __pycache__/
+routes/trim
