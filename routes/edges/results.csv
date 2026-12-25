@@ -1,0 +1,12 @@
+edge,method,startup_energy_eV,note
+hydrogen on every edge atom,GFN1-xTB relaxed,0.06,
+hydrogen on every edge atom,PBE at xTB geometry,-0.10,
+oxygen on every edge atom,GFN1-xTB relaxed,-1.42,
+oxygen on every edge atom,PBE at xTB geometry,-1.51,
+bare,GFN1-xTB relaxed,0.94,first removal minus second; 1.07 against the mean of removals 2 to 4
+bare,PBE at xTB geometry spin-polarized,1.00,
+bare,PBE relaxed spin-polarized,1.05,one of three structures stopped at 0.4 eV/A; its energy changed by less than 0.01 eV over the last two steps
+bare with one O2: preference of O2 for the notch,GFN1-xTB relaxed,-0.10,negative: O2 slightly prefers the straight part
+bare with one O2: two CO leave more easily at the notch by,GFN1-xTB relaxed,1.27,
+bare: first single atom leaves more easily at the notch by,GFN1-xTB relaxed,0.23,
+bare: second single atom leaves more easily at the notch by,GFN1-xTB relaxed,0.94,

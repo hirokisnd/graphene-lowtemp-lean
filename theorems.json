@@ -489,6 +489,12 @@
   ],
   "datasets": [
     {
+      "file": "routes/edges/results.csv",
+      "documentation": "routes/edges/README.md",
+      "description": "Energy to open a notch in a straight armchair graphene edge versus widening one, for hydrogen, oxygen and bare edges",
+      "evidence": "numerical, not proved"
+    },
+    {
       "file": "patterns/patterns.csv",
       "documentation": "patterns/README.md",
       "description": "All 2048 periodic balanced hole patterns with at most 24 atoms per intact repeat unit; gap and effective masses in the nearest-neighbour model",
