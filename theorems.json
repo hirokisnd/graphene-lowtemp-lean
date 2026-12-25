@@ -499,6 +499,12 @@
       "documentation": "patterns/dft/README.md",
       "description": "PBE gaps and effective masses of nine relaxed hole patterns (five with hydrogen, four with nitrogen edges); structures in patterns/dft/relaxed.extxyz",
       "evidence": "numerical, not proved"
+    },
+    {
+      "file": "routes/routes.csv",
+      "documentation": "routes/README.md",
+      "description": "Twelve experimental routes to a band gap in graphene with reported width, gap, on/off ratio, equipment and source; plus model calculations of the required width and edge quality",
+      "evidence": "literature values and numerical model; not proved"
     }
   ]
 }

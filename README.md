@@ -71,6 +71,8 @@ That second-order perturbation theory ties light masses to small gaps is textboo
 
 [`patterns/`](patterns/) has a machine-readable list of all 2,048 patterns with up to 24 atoms per intact repeat unit, with their gaps and masses. That list is numerical, not proved. 24原子以下の全パターンの表も置いています。こちらは数値計算です。 Nine of them were rechecked with density-functional theory in [`patterns/dft/`](patterns/dft/); only 10 of the 369 gapped patterns leave room for hydrogen at the hole edges.
 
+Experimental routes to a gap, with equipment and reported numbers, are compared in [`routes/`](routes/). 実験でギャップを作る方法の比較は `routes/` にあります。
+
 ## What is new and what is not / 新しい点と既知の点
 
 The `T²` and `T^{3/2}` laws are known physics. [arXiv:2306.14128](https://arxiv.org/abs/2306.14128) gives both coefficients, for equal hoppings and for `(t, t, 2t)`, by replacing the lattice with a continuum model near the Dirac points, and checks them numerically. The values proved here agree with its equations (10) and (11). This repository proves them for the lattice model itself, with no continuum approximation, and for arbitrary positive hoppings.
